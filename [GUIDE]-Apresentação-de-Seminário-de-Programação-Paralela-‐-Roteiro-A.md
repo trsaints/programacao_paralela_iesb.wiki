@@ -40,7 +40,7 @@ A ordem é a da seção **Conteúdos** do plano: fundamentos e métricas → mem
 
 ### 1. Pensamento paralelo: decomposição e dependências
 
-> **Na tela:** [baseline L20–25: entrada](baseline/04_convolucao.cpp#L20-L25) → [L28–37: um passe](baseline/04_convolucao.cpp#L28-L37) → [L39–43: saída](baseline/04_convolucao.cpp#L39-L43).
+> **Na tela:** [baseline L20–25: entrada](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L20-L25) → [L28–37: um passe](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L28-L37) → [L39–43: saída](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L39-L43).
 
 Nosso problema é um filtro de convolução bidimensional do tipo média, ou *blur*. O professor forneceu o programa sequencial e ele é nossa referência. A imagem é sintética: cada posição recebe um valor gerado pela expressão do próprio baseline.
 
@@ -67,9 +67,11 @@ Essa alternância faz parte do resultado do baseline. Dizer que a borda fica sem
 
 A decomposição de domínio distribui regiões da imagem, enquanto a decomposição de tarefas distribui atividades. Aqui preferimos domínio: as linhas internas têm carga regular e cada célula de saída tem uma única responsável. Entretanto, uma região precisa ler dados adjacentes de outras regiões. Em memória compartilhada essas leituras acessam o mesmo vetor; em MPI os valores de fronteira precisam ser comunicados. Esse contraste será retomado nas unidades seguintes.[^4]
 
+---
+
 ### 2. Arquitetura: pipeline, superescalar, multicore e Flynn
 
-> **Na tela:** [baseline L31–35: nove contribuições para um `s`](baseline/04_convolucao.cpp#L31-L35); [OpenMP L24–30: linhas para a equipe, colunas para SIMD](openmp/04_convolucao_openmp.cpp#L24-L30).
+> **Na tela:** [baseline L31–35: nove contribuições para um `s`](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L31-L35); [OpenMP L24–30: linhas para a equipe, colunas para SIMD](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L24-L30).
 
 Pipeline de processador sobrepõe etapas de diferentes instruções; não é a mesma coisa que decompor o programa em um pipeline de tarefas. Um núcleo superescalar pode despachar múltiplas instruções independentes, sujeito às dependências e aos recursos. Em multicore, vários núcleos executam fluxos em paralelo; o laço de linhas fornece trabalho independente aos núcleos e o laço de colunas expõe paralelismo de dados dentro da linha.[^5][^4][^6]
 
@@ -81,9 +83,11 @@ Na classificação de Flynn, a distinção está na relação entre instruções
 
 A classificação descreve modos de execução, não um selo exclusivo para todo o programa. A diretiva indica uma oportunidade; sozinha não prova que o compilador gerou instruções vetoriais nem quantifica o ganho.
 
+---
+
 ### 3. Hierarquia de memória
 
-> **Na tela:** [baseline L29–35: quais endereços mudam quando `x` aumenta em um?](baseline/04_convolucao.cpp#L29-L35)
+> **Na tela:** [baseline L29–35: quais endereços mudam quando `x` aumenta em um?](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L29-L35)
 
 Registradores são recursos próximos da execução; caches mantêm cópias de dados para reduzir o custo médio de acesso; DRAM oferece maior capacidade. Ao avançar `x`, o programa percorre elementos contíguos em cada linha. Janelas adjacentes reutilizam valores de entrada: há oportunidade de localidade espacial e temporal. A quantidade de acessos escritos no código não é necessariamente igual à quantidade de acessos à DRAM, pois o cache e o compilador interferem.
 
@@ -95,9 +99,11 @@ Em uma máquina multicore, coerência de cache ajuda a manter uma visão consist
 
 Ele é uma hipótese a investigar, não uma causa demonstrada das medições deste projeto. Também não afirmamos saturação de banda sem contadores ou outro experimento apropriado.[^7][^8]
 
+---
+
 ### 4. Métricas: speedup, eficiência, escalabilidade e leis
 
-> **Na tela:** [relógio do baseline L15–17](baseline/04_convolucao.cpp#L15-L17) e [intervalo L27–43](baseline/04_convolucao.cpp#L27-L43); no OpenMP, [início L20–24](openmp/04_convolucao_openmp.cpp#L20-L24) e [fim L41–53](openmp/04_convolucao_openmp.cpp#L41-L53). Abra o [gráfico comparativo de speedup](graficos/speedup_comparativo.svg) ao lado.
+> **Na tela:** [relógio do baseline L15–17](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L15-L17) e [intervalo L27–43](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L27-L43); no OpenMP, [início L20–24](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L20-L24) e [fim L41–53](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L41-L53). Abra o [gráfico comparativo de speedup](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/graficos/speedup_comparativo.svg) ao lado.
 
 Para uma entrada fixa fazemos duas perguntas:
 
@@ -127,7 +133,7 @@ Podemos ler o ponto de quatro threads em voz alta: um vírgula zero oito oito se
 
 Não quer dizer que um monitor de CPU registrou oitenta e quatro por cento de utilização. Quer dizer que o ganho medido foi oitenta e quatro por cento do ganho linear de referência. Para quatro processos, a mesma conta dá eficiência de cerca de noventa e cinco por cento. A leitura começa pelo mesmo tamanho e número de passes em cada curva.[^10]
 
-E onde entra Amdahl nessa leitura? No [modelo do relatório](relatorio_teorico.v2.md#L120-L149), se quatro unidades dividissem igualmente só a parte paralelizável, o tempo relativo seria a parte serial inteira mais um quarto da parte paralelizável. Com a fração estimada, isso dá um ganho ideal de cerca de 3,91 vezes para quatro unidades, e de 7,61 para oito.
+E onde entra Amdahl nessa leitura? No [modelo do relatório](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/relatorio_teorico.v2.md#L120-L149), se quatro unidades dividissem igualmente só a parte paralelizável, o tempo relativo seria a parte serial inteira mais um quarto da parte paralelizável. Com a fração estimada, isso dá um ganho ideal de cerca de 3,91 vezes para quatro unidades, e de 7,61 para oito.
 
 O limite de cerca de 135 vezes é o inverso da fração serial estimada; ele não é uma previsão para a máquina da apresentação. O modelo não cobra por formar a equipe nem por entregar a um processo os dados do vizinho. É nesses dois mecanismos que vamos localizar custos reais no código.
 
@@ -137,7 +143,7 @@ O limite de cerca de 135 vezes é o inverso da fração serial estimada; ele nã
 
 ### 5. Fork-join, regiões e escopo
 
-> **Na tela:** [OpenMP L22–28: onde começa a região](openmp/04_convolucao_openmp.cpp#L22-L28) e [L30–42: acumulador, gravação e saída da região](openmp/04_convolucao_openmp.cpp#L30-L42).
+> **Na tela:** [OpenMP L22–28: onde começa a região](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L22-L28) e [L30–42: acumulador, gravação e saída da região](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L30-L42).
 
 No modelo fork-join, a execução inicial encontra uma região paralela, forma uma equipe e depois retorna ao fluxo que a encontrou. As threads do mesmo processo compartilham o espaço de endereçamento. No programa, a diretiva `parallel for` está dentro do laço de passes, logo há uma região paralela por passe. A implementação pode reutilizar recursos internos, mas existe overhead de entrada e saída em cada região.
 
@@ -145,9 +151,11 @@ Na cláusula `default(none)`, variáveis cujo escopo exige declaração explíci
 
 O índice associado ao laço paralelo tem tratamento privado predeterminado; `s`, `x`, `dy` e `dx`, declarados no corpo, pertencem à execução correspondente. `private` cria cópias privadas sem copiar automaticamente o valor inicial; `firstprivate` inicializa a cópia a partir do valor original. Estas duas cláusulas são conceitos do plano, não aparecem explicitamente nessa diretiva.[^12][^13]
 
+---
+
 ### 6. Laços e escalonamento
 
-> **Na tela:** [`schedule(static)` pertence a `y` (OpenMP L24–26)](openmp/04_convolucao_openmp.cpp#L24-L26); [`simd` pertence a `x` (L27–38)](openmp/04_convolucao_openmp.cpp#L27-L38).[^6]
+> **Na tela:** [`schedule(static)` pertence a `y` (OpenMP L24–26)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L24-L26); [`simd` pertence a `x` (L27–38)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L27-L38).[^6]
 
 **A unidade repartida é a linha `y`.** Comparem três maneiras de distribuir essas iterações:
 
@@ -163,17 +171,21 @@ Consideremos agora uma linha clara e uma linha escura da imagem. A primeira não
 
 Isso justifica repartir o conjunto de linhas de antemão. Há duas escalas de paralelismo: uma thread recebe várias linhas; ao percorrer cada linha, pode trabalhar com várias colunas em uma operação vetorial. Se dobrarmos o número de threads, estamos pedindo mais participantes na primeira divisão. Isso não altera o número de vizinhos nem determina a largura vetorial de cada núcleo.
 
+---
+
 ### 7. Redução, seções e tarefas
 
-> **Na tela:** compare no mesmo arquivo: [uma soma particular de nove termos (OpenMP L30–38)](openmp/04_convolucao_openmp.cpp#L30-L38) e [a soma de toda a imagem, depois do cronômetro (L44–53)](openmp/04_convolucao_openmp.cpp#L44-L53).
+> **Na tela:** compare no mesmo arquivo: [uma soma particular de nove termos (OpenMP L30–38)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L30-L38) e [a soma de toda a imagem, depois do cronômetro (L44–53)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L44-L53).
 
 Uma redução combina contribuições privadas por uma operação, como soma. Ela seria apropriada para uma soma global paralelizada, considerando que a ordem de ponto flutuante pode mudar o resultado. No nosso código o checksum é sequencial, e cada pixel possui acumulador próprio: não há `reduction` nessa convolução.
 
 `sections` divide blocos de trabalho distintos; `task` cria unidades de trabalho que podem ser executadas pela equipe. Nenhuma dessas construções aparece na implementação do seminário. O laço regular é uma opção mais direta que apresentar essas alternativas como se fossem utilizadas.[^13]
 
+---
+
 ### 8. Corridas, sincronização e false sharing
 
-> **Na tela:** aponte a chave que fecha o `for` e só depois o `swap`: [OpenMP L35–42](openmp/04_convolucao_openmp.cpp#L35-L42).[^8][^13]
+> **Na tela:** aponte a chave que fecha o `for` e só depois o `swap`: [OpenMP L35–42](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L35-L42).[^8][^13]
 
 Uma condição de corrida ocorre quando acessos concorrentes conflitantes à mesma posição não são adequadamente ordenados e pelo menos um é escrita. No stencil de um passe, cada célula de `b` recebe uma única escrita, enquanto `a` é apenas lido; por isso não precisamos de `atomic`, `critical` ou redução para esse trecho. Essa conclusão depende da divisão sem sobreposição de saídas e da manutenção dos dois buffers.
 
@@ -181,9 +193,11 @@ Uma condição de corrida ocorre quando acessos concorrentes conflitantes à mes
 
 Sem a ordenação necessária, o passe seguinte poderia ler resultados incompletos. False sharing é diferente de corrida: elementos distintos podem competir pela mesma linha de cache, mesmo com resultado correto.
 
+---
+
 ### 9. Modelos e mecanismos
 
-> **Na tela:** localize os limites do passe: [um passe abre na L22](openmp/04_convolucao_openmp.cpp#L22-L25) e [o estado seguinte fica disponível na L41](openmp/04_convolucao_openmp.cpp#L38-L42).
+> **Na tela:** localize os limites do passe: [um passe abre na L22](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L22-L25) e [o estado seguinte fica disponível na L41](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L38-L42).
 
 Mestre-escravo designa uma organização em que um coordenador distribui trabalho a executores; não é sinônimo de toda aplicação paralela. Pipeline organiza etapas sucessivas, possivelmente sobre itens diferentes. Fases paralelas alternam trabalho concorrente com pontos de dependência; os passes deste stencil são um exemplo de fases.
 
@@ -195,23 +209,27 @@ Divisão e conquista divide recursivamente um problema e combina resultados; nã
 
 ### 10. SPMD, comunicador, rank, size e ciclo de vida
 
-> **Na tela:** [MPI L47–52: identidade e tamanho](mpi/04_convolucao_mpi.cpp#L47-L52), [L75–77: papel da raiz](mpi/04_convolucao_mpi.cpp#L75-L77) e [L132–134: encerramento](mpi/04_convolucao_mpi.cpp#L132-L134).
+> **Na tela:** [MPI L47–52: identidade e tamanho](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L47-L52), [L75–77: papel da raiz](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L75-L77) e [L132–134: encerramento](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L132-L134).
 
 MPI é um padrão de passagem de mensagens; OpenMPI é uma implementação. SPMD significa que os processos executam o mesmo programa sobre dados potencialmente diferentes. `MPI_Init` inicia o ambiente; `MPI_Comm_rank` obtém a identidade no comunicador `MPI_COMM_WORLD`; `MPI_Comm_size` obtém o número de processos; `MPI_Finalize` encerra o uso.
 
 O rank zero constrói a entrada e reúne a saída, mas todos os processos participam das coletivas correspondentes. Processos MPI podem estar na mesma máquina: usar MPI não prova que houve rede ou cluster.[^14][^15]
 
+---
+
 ### 11. Ponto a ponto, bloqueio e deadlock
 
-> **Na tela:** [MPI L89–91: envio para cima e recepção de baixo](mpi/04_convolucao_mpi.cpp#L89-L91); [L92–94: envio para baixo e recepção de cima](mpi/04_convolucao_mpi.cpp#L92-L94).[^16][^17]
+> **Na tela:** [MPI L89–91: envio para cima e recepção de baixo](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L89-L91); [L92–94: envio para baixo e recepção de cima](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L92-L94).[^16][^17]
 
 Comunicação ponto a ponto liga remetente e destinatário por um comunicador, um tipo, uma quantidade e uma etiqueta. Operações bloqueantes só retornam quando suas condições de conclusão permitem reutilizar os buffers conforme a operação; isso não significa que todos os processos terminaram. Chamadas não bloqueantes, como `MPI_Isend` e `MPI_Irecv`, iniciam operações cuja conclusão deve ser verificada, por exemplo com `MPI_Waitall`. Este projeto não usa essas chamadas não bloqueantes.
 
 Deadlock é uma espera circular que impede progresso. Se processos fizerem envios bloqueantes em uma ordem incompatível, depender de buffering é perigoso. O código usa `MPI_Sendrecv` para combinar envio e recepção em cada troca, com vizinhos e etiquetas correspondentes. Isso evita o padrão ingênuo de todos esperarem por envios bloqueantes antes de postar recepções, desde que os pares e chamadas estejam corretamente organizados.[^15]
 
+---
+
 ### 12. Coletivas
 
-> **Na tela:** siga os dados de cada chamada: [pixels saem da raiz (MPI L82–85)](mpi/04_convolucao_mpi.cpp#L82-L85) → [pixels voltam à raiz (L113–116)](mpi/04_convolucao_mpi.cpp#L113-L116); [máximos dos tempos (L117–119)](mpi/04_convolucao_mpi.cpp#L117-L119); [resultado da comparação e anúncio de sucesso (L121–132)](mpi/04_convolucao_mpi.cpp#L121-L132).[^15]
+> **Na tela:** siga os dados de cada chamada: [pixels saem da raiz (MPI L82–85)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L82-L85) → [pixels voltam à raiz (L113–116)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L113-L116); [máximos dos tempos (L117–119)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L117-L119); [resultado da comparação e anúncio de sucesso (L121–132)](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L121-L132).[^15]
 
 Numa coletiva, os participantes do comunicador fazem chamadas compatíveis e na ordem adequada. Neste programa, o que muda de uma chamada para outra é **o destino dos dados**:
 
@@ -228,9 +246,11 @@ Já na redução não circula nenhuma linha da imagem. A chamada recebe três do
 
 É por isso que usamos o mais lento para representar a duração. No broadcast final a pergunta é outra: todos devem conhecer a decisão da raiz, por isso basta transmitir um único inteiro. Distribuir partes, reunir partes, combinar valores e anunciar uma decisão são quatro intenções distintas.
 
+---
+
 ### 13. Faixas, halos e overhead
 
-> **Na tela:** [MPI L63–75: de quem é cada linha?](mpi/04_convolucao_mpi.cpp#L63-L75) → [L86–95: o que chega antes de cada passe?](mpi/04_convolucao_mpi.cpp#L86-L95) → [L97–109: onde os vizinhos entram na média?](mpi/04_convolucao_mpi.cpp#L97-L109)
+> **Na tela:** [MPI L63–75: de quem é cada linha?](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L63-L75) → [L86–95: o que chega antes de cada passe?](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L86-L95) → [L97–109: onde os vizinhos entram na média?](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L97-L109)
 
 A imagem é 2D, mas a decomposição MPI é **em faixas horizontais**, não uma grade de blocos 2D. Para `n` linhas e `q` processos, cada rank recebe `n/q` linhas e os primeiros `n%q` recebem uma adicional. Existem duas linhas extras locais: halos superior e inferior.
 
@@ -250,12 +270,12 @@ Os donos das faixas continuam os mesmos, mas os valores enviados mudam. A linha 
 
 Por isso aumentar o número de passes repete o custo dos halos, mas não multiplica no mesmo ritmo o custo da distribuição inicial. E por que não trocar também com um vizinho à direita? A faixa contém todas as colunas. Os três valores da linha vizinha, inclusive os dois diagonais usados por um pixel, já vêm na mesma mensagem.
 
-> **Na tela:** mostre no [gráfico](graficos/speedup_comparativo.svg) os pontos de quatro e oito processos para `N=2048`.
+> **Na tela:** mostre no [gráfico](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/graficos/speedup_comparativo.svg) os pontos de quatro e oito processos para `N=2048`.
 
 **Dobrar os processos reduziu o tempo, mas não dobrou a aceleração.** A curva de desenvolvimento passa de 3,80 para 4,14 vezes. Em uma faixa interior, a quantidade de linhas que podemos calcular cai aproximadamente pela metade, enquanto a largura de cada linha enviada é a mesma. Temos, portanto, uma razão concreta para examinar a comunicação.
 
-- Com [quatro processos](mpi/dados/mpi_overhead.csv#L16-L17), o maior tempo de comunicação ficou perto de 21 milissegundos nas duas amostras.
-- Com [oito processos](mpi/dados/mpi_overhead.csv#L22-L23), uma amostra ficou perto de 106 milissegundos e a outra, de 22.
+- Com [quatro processos](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/dados/mpi_overhead.csv#L16-L17), o maior tempo de comunicação ficou perto de 21 milissegundos nas duas amostras.
+- Com [oito processos](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/dados/mpi_overhead.csv#L22-L23), uma amostra ficou perto de 106 milissegundos e a outra, de 22.
 
 A dispersão faz parte da leitura do gráfico. A medida inclui espera nas chamadas; não é uma medida isolada de velocidade de transmissão.
 
@@ -275,7 +295,7 @@ Cada integrante mostra a própria frente na máquina do laboratório. Os comando
 ./baseline/convolucao.out 2048 30
 ```
 
-- [ ] Mostrar [L27–43](baseline/04_convolucao.cpp#L27-L43) e anotar o tempo e o checksum.
+- [ ] Mostrar [L27–43](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/baseline/04_convolucao.cpp#L27-L43) e anotar o tempo e o checksum.
 
 > Este tempo cobre 30 passes. O checksum que acabamos de obter é a referência para a mesma entrada nas próximas duas versões.
 
@@ -285,7 +305,7 @@ Cada integrante mostra a própria frente na máquina do laboratório. Os comando
 OMP_NUM_THREADS=4 ./openmp/convolucao_openmp.out 2048 30
 ```
 
-- [ ] Comparar os tempos e os checksums. Apontar [a distribuição das linhas](openmp/04_convolucao_openmp.cpp#L22-L28) e [o `swap` após a região](openmp/04_convolucao_openmp.cpp#L38-L42).
+- [ ] Comparar os tempos e os checksums. Apontar [a distribuição das linhas](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L22-L28) e [o `swap` após a região](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/openmp/04_convolucao_openmp.cpp#L38-L42).
 
 > Cada thread escreve em suas linhas; todas terminam antes de mudarmos a imagem de entrada.
 
@@ -295,14 +315,14 @@ OMP_NUM_THREADS=4 ./openmp/convolucao_openmp.out 2048 30
 mpirun -np 4 ./mpi/convolucao_mpi.out 2048 30 --validate
 ```
 
-- [ ] Mostrar o checksum e a mensagem da [comparação na raiz](mpi/04_convolucao_mpi.cpp#L121-L129). Apontar as duas trocas em [L89–94](mpi/04_convolucao_mpi.cpp#L89-L94).
+- [ ] Mostrar o checksum e a mensagem da [comparação na raiz](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L121-L129). Apontar as duas trocas em [L89–94](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/mpi/04_convolucao_mpi.cpp#L89-L94).
 
 > Estas duas chamadas entregam as linhas que um rank não pode ler diretamente na memória dos vizinhos.
 
 **7:15–9:00 · Gráfico e conclusão**
 
 - [ ] Abrir a curva da campanha do laboratório, fixar uma entrada na legenda e ler um ponto.
-- [ ] Comparar com o ponto seguinte e apontar um custo do código que poderia explicar a diferença. Para o ensaio, usar o [gráfico de desenvolvimento](graficos/speedup_comparativo.svg).
+- [ ] Comparar com o ponto seguinte e apontar um custo do código que poderia explicar a diferença. Para o ensaio, usar o [gráfico de desenvolvimento](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/graficos/speedup_comparativo.svg).
 
 > Com `[q]` threads/processos, o speedup foi `[T1/Tq]` e a eficiência foi `[S/q]`.
 
@@ -332,7 +352,7 @@ Os PDFs da disciplina estão em `/home/trsantos/Documents/CS/Parallel Programmin
 
 [^9]: AMDAHL, Gene M. [*Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities*](https://doi.org/10.1145/1465482.1465560), AFIPS, 1967, pp. 483–485; GUSTAFSON, John L. [*Reevaluating Amdahl's Law*](https://doi.org/10.1145/42411.42415), *Communications of the ACM*, 31(5), 1988, pp. 532–533. Distinção entre carga fixa e escalada; a fração estimada no relatório é um modelo do grupo.
 
-[^10]: Leituras da mesma campanha e entrada: [`T1`, L3](dados/metricas.csv#L3), [OpenMP a quatro, L12](dados/metricas.csv#L12), [MPI a quatro, L24](dados/metricas.csv#L24) e [a oito, L27](dados/metricas.csv#L27). Protocolo de perfilamento: [aquecimento e repetições](script_medicao.py#L26-L31), [configurações forte e fraca](script_medicao.py#L142-L150).
+[^10]: Leituras da mesma campanha e entrada: [`T1`, L3](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/dados/metricas.csv#L3), [OpenMP a quatro, L12](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/dados/metricas.csv#L12), [MPI a quatro, L24](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/dados/metricas.csv#L24) e [a oito, L27](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/dados/metricas.csv#L27). Protocolo de perfilamento: [aquecimento e repetições](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/script_medicao.py#L26-L31), [configurações forte e fraca](https://github.com/trsaints/programacao_paralela_iesb/blob/4cbf987322f32b6a149e1d99822c9c2643284b98/seminario/script_medicao.py#L142-L150).
 
 [^11]: `dados/metricas.csv`, `mpi/dados/mpi_overhead.csv` e `HARDWARE.md`; dados locais de desenvolvimento, sujeitos a confirmação e sem atribuição automática de causalidade.
 
